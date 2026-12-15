@@ -1,0 +1,7 @@
+build/
+servlab-music-client
+frontend/node_modules/
+frontend/dist/
+*.exe
+*.dll
+*.dylib

@@ -1,0 +1,6 @@
+host: "0.0.0.0"
+port: 8080
+music_path: "./music"
+database_path: "./data/servlab.db"
+token: "replace-with-a-long-random-token"
+scan_on_startup: true
