@@ -15,9 +15,9 @@ Desktop-клиент для [ServLab Music Server](../README.md) на **Wails v2
 
 ## Требования
 
-- Go 1.19+.
+- Go 1.22+.
 - Node.js 20.19+ или 22.12+ и npm.
-- Wails CLI v2.6+.
+- Wails CLI v2.12.0; цели `make build`, `make backend` и `make dev` автоматически установят нужную версию или обновят старую.
 - Нативные зависимости Wails для вашей ОС. Для Windows нужен WebView2 Runtime, для Linux — GTK3/WebKitGTK, для macOS — Xcode Command Line Tools.
 
 На Debian/Ubuntu нативные пакеты устанавливаются командой:
@@ -26,10 +26,10 @@ Desktop-клиент для [ServLab Music Server](../README.md) на **Wails v2
 sudo apt-get install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.0-dev libglib2.0-dev
 ```
 
-Установка Wails CLI:
+Ручная установка Wails CLI (обычно не требуется при сборке через Make):
 
 ```bash
-go install github.com/wailsapp/wails/v2/cmd/wails@v2.6.0
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
 ```
 
 ## Запуск в режиме разработки
@@ -54,15 +54,18 @@ npm run dev
 ## Production-сборка
 
 ```bash
-# Из корня репозитория: frontend и Wails backend
+# Из корня репозитория: frontend и Windows x64 client
 make build
 
 # Только frontend или только desktop backend
 make frontend
 make backend
+
+# При необходимости можно указать другую целевую платформу
+make build CLIENT_PLATFORM=linux/amd64
 ```
 
-Готовый бинарник появится в `client/build/bin/`. На Windows это `servlab-music-client.exe`. Цель `backend` использует `wails build -s`, поэтому frontend не собирается повторно. Для музыкального сервера есть отдельная цель `make server`, а `make all` собирает клиент и сервер вместе.
+По умолчанию создаётся `client/build/bin/servlab-music-client.exe` для Windows x64. Цель `backend` использует `wails build -s`, поэтому frontend не собирается повторно. Make проверяет версию CLI и автоматически обновляет её до v2.12.0: в этой версии `x/tools` поддерживает формат export data Go 1.22+, поэтому panic `unsupported version: 2` устранён. Нативные зависимости GTK/WebKitGTK нужны для Linux-сборки и устанавливаются отдельно командой из раздела «Требования». Для музыкального сервера есть отдельная цель `make server`, а `make all` собирает клиент и сервер вместе.
 
 ## Проверка
 

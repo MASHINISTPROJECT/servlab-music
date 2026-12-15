@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import Icon from './components/Icon.vue'
+import LogoImage from './components/LogoImage.vue'
 import Sidebar from './components/Sidebar.vue'
 import TrackTable from './components/TrackTable.vue'
 import PlayerBar from './components/PlayerBar.vue'
@@ -307,7 +308,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div v-if="!ready" class="app-loading"><div class="loading-logo">servlab<span>music</span></div><div class="loading-spinner"></div></div>
+  <div v-if="!ready" class="app-loading">
+    <div class="loading-brand"><LogoImage :size="58" /><div class="loading-logo">servlab<span>music</span></div></div>
+    <div class="loading-spinner"></div>
+  </div>
   <div v-else class="app-shell">
     <Sidebar :active="activeView" :connected="connected" @navigate="navigate" />
     <main class="main-content">
@@ -316,7 +320,7 @@ onMounted(async () => {
         <div class="topbar-actions">
           <span v-if="!isDesktop()" class="demo-badge">BROWSER DEMO</span>
           <button class="icon-button" type="button" title="Обновить библиотеку" :disabled="loading" @click="refreshTracks"><Icon name="refresh" :size="18" /></button>
-          <div class="topbar-avatar">SL</div>
+          <div class="topbar-avatar"><LogoImage :size="22" /></div>
         </div>
       </header>
 

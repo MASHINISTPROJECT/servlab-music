@@ -1,4 +1,4 @@
-build/
+build/bin/
 servlab-music-client
 frontend/node_modules/
 frontend/dist/

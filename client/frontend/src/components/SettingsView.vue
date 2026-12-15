@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import Icon from './Icon.vue'
+import LogoImage from './LogoImage.vue'
 
 const props = defineProps({
   settings: { type: Object, required: true },
@@ -26,7 +27,7 @@ function update(field, value) {
         <h1>Настройки</h1>
         <p>Подключите ServLab Music Server и настройте своё пространство.</p>
       </div>
-      <div class="settings-orb"><Icon name="settings" :size="30" /></div>
+      <div class="settings-orb"><LogoImage :size="42" alt="" /></div>
     </div>
 
     <div class="settings-grid">

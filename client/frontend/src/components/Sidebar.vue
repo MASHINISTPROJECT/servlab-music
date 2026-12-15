@@ -1,5 +1,6 @@
 <script setup>
 import Icon from './Icon.vue'
+import LogoImage from './LogoImage.vue'
 
 defineProps({
   active: { type: String, required: true },
@@ -17,7 +18,11 @@ const items = [
 <template>
   <aside class="sidebar">
     <div class="brand" aria-label="ServLab Music">
-      <div class="brand-word">ServLab <span>Music</span></div>
+      <LogoImage :size="30" />
+      <div class="brand-copy">
+        <div class="brand-word">ServLab <span>Music</span></div>
+        <span class="brand-subtitle">MUSIC CLIENT</span>
+      </div>
     </div>
 
     <nav class="main-nav" aria-label="Основная навигация">

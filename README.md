@@ -13,7 +13,7 @@
 
 ## Запуск
 
-Требуется Go 1.19 или новее.
+Для сервера требуется Go 1.19 или новее, для сборки desktop-клиента — Go 1.22 или новее.
 
 ```bash
 cp config.example.yaml config.yaml
@@ -131,9 +131,12 @@ Wails v2 + Vue-клиент находится в каталоге `client/`. И
 
 ```bash
 make frontend  # Vue frontend клиента
-make backend   # Wails client (frontend собирается автоматически)
+make backend   # Windows x64 client (frontend собирается автоматически)
+make wails     # установить Wails CLI, если он отсутствует
 make build     # клиент целиком
 make server    # ServLab Music Server в bin/
 make all       # клиент и сервер
 make test      # тесты обоих Go-модулей
 ```
+
+По умолчанию клиент собирается для Windows x64 в `client/build/bin/servlab-music-client.exe`. Для другой платформы используйте, например, `make build CLIENT_PLATFORM=linux/amd64`. Сборка клиента и `make dev` автоматически устанавливают Wails CLI v2.12.0 или обновляют старую версию. Системные зависимости для Linux-сборки (GTK3 и WebKitGTK) устанавливаются отдельно; команда приведена в `client/README.md`.

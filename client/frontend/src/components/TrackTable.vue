@@ -1,6 +1,7 @@
 <script setup>
 import { reactive } from 'vue'
 import Icon from './Icon.vue'
+import LogoImage from './LogoImage.vue'
 
 const props = defineProps({
   tracks: { type: Array, default: () => [] },
@@ -42,7 +43,7 @@ function coverStyle(track) {
       <div v-for="index in 5" :key="index" class="skeleton-row"><span></span><span></span><span></span></div>
     </div>
     <div v-else-if="!props.tracks.length" class="empty-state">
-      <div class="empty-icon"><Icon name="music" :size="28" /></div>
+      <div class="empty-icon"><LogoImage :size="30" alt="" /></div>
       <h3>{{ props.emptyTitle }}</h3>
       <p>{{ props.emptyText }}</p>
     </div>

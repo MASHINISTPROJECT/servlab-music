@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import Icon from './Icon.vue'
+import LogoImage from './LogoImage.vue'
 
 const props = defineProps({
   track: { type: Object, default: null },
@@ -25,7 +26,7 @@ function formatTime(seconds) {
   <footer class="player-bar">
     <div class="player-track">
       <div class="cover-art player-cover" :style="props.track ? { '--cover-hue': (props.track.id * 47) % 360 } : {}">
-        <Icon name="music" :size="25" />
+        <LogoImage v-if="!props.track?.cover_url" :size="27" alt="" />
         <img v-if="props.track?.cover_url" :src="props.track.cover_url" alt="" />
       </div>
       <div class="player-track-text">
