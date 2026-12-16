@@ -109,6 +109,50 @@ func (s *Scanner) Scan(ctx context.Context) (Result, error) {
 	return result, nil
 }
 
+func (s *Scanner) ScanFile(ctx context.Context, path string) (store.Track, string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	extension := strings.ToLower(filepath.Ext(path))
+	if extension != ".mp3" && extension != ".flac" {
+		return store.Track{}, "", fmt.Errorf("unsupported audio format: %s", extension)
+	}
+	track, readErr := readTrack(path)
+	if track.Path == "" {
+		if readErr == nil {
+			readErr = fmt.Errorf("could not read audio file")
+		}
+		return store.Track{}, "", readErr
+	}
+
+	tx, err := s.store.Begin(ctx)
+	if err != nil {
+		return store.Track{}, "", fmt.Errorf("begin track transaction: %w", err)
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			_ = tx.Rollback()
+		}
+	}()
+	if err := s.store.UpsertTrack(ctx, tx, track, time.Now().UTC().UnixNano()); err != nil {
+		return store.Track{}, "", err
+	}
+	if err := tx.Commit(); err != nil {
+		return store.Track{}, "", fmt.Errorf("commit track: %w", err)
+	}
+	committed = true
+
+	stored, err := s.store.GetTrackByPath(ctx, track.Path)
+	if err != nil {
+		return store.Track{}, "", fmt.Errorf("load indexed track: %w", err)
+	}
+	if readErr != nil {
+		return stored, readErr.Error(), nil
+	}
+	return stored, "", nil
+}
+
 func readTrack(path string) (store.Track, error) {
 	info, err := os.Stat(path)
 	if err != nil {

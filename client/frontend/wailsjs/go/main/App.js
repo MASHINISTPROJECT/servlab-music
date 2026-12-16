@@ -10,8 +10,20 @@ export function DownloadTrack(arg1) {
   return window['go']['main']['App']['DownloadTrack'](arg1);
 }
 
+export function GetAdminSettings() {
+  return window['go']['main']['App']['GetAdminSettings']();
+}
+
 export function GetDownloadDirectory() {
   return window['go']['main']['App']['GetDownloadDirectory']();
+}
+
+export function GetPlaylist(arg1) {
+  return window['go']['main']['App']['GetPlaylist'](arg1);
+}
+
+export function GetPlaylists() {
+  return window['go']['main']['App']['GetPlaylists']();
 }
 
 export function GetSettings() {
@@ -24,4 +36,12 @@ export function GetTracks(arg1, arg2, arg3) {
 
 export function SaveSettings(arg1, arg2) {
   return window['go']['main']['App']['SaveSettings'](arg1, arg2);
+}
+
+export function UpdateClientName(arg1) {
+  return window['go']['main']['App']['UpdateClientName'](arg1);
+}
+
+export function UploadTrack() {
+  return window['go']['main']['App']['UploadTrack']();
 }

@@ -112,6 +112,11 @@ func (s *Store) migrate(ctx context.Context) error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_playlist_tracks_order
 			ON playlist_tracks (playlist_id, position)`,
+		`CREATE TABLE IF NOT EXISTS app_settings (
+			key TEXT PRIMARY KEY,
+			value TEXT NOT NULL,
+			updated_at INTEGER NOT NULL
+		)`,
 	}
 	for _, statement := range statements {
 		if _, err := s.db.ExecContext(ctx, statement); err != nil {
@@ -154,6 +159,11 @@ func scanTrack(row rowScanner) (Track, error) {
 
 func (s *Store) GetTrack(ctx context.Context, id int64) (Track, error) {
 	row := s.db.QueryRowContext(ctx, `SELECT `+trackColumns+` FROM tracks WHERE id = ?`, id)
+	return scanTrack(row)
+}
+
+func (s *Store) GetTrackByPath(ctx context.Context, path string) (Track, error) {
+	row := s.db.QueryRowContext(ctx, `SELECT `+trackColumns+` FROM tracks WHERE path = ?`, path)
 	return scanTrack(row)
 }
 
@@ -412,6 +422,30 @@ func (s *Store) DeletePlaylist(ctx context.Context, id int64) error {
 	}
 	if removed == 0 {
 		return sql.ErrNoRows
+	}
+	return nil
+}
+
+func (s *Store) GetSetting(ctx context.Context, key string) (string, error) {
+	var value string
+	err := s.db.QueryRowContext(ctx, `SELECT value FROM app_settings WHERE key = ?`, key).Scan(&value)
+	if err == sql.ErrNoRows {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("get setting %q: %w", key, err)
+	}
+	return value, nil
+}
+
+func (s *Store) SetSetting(ctx context.Context, key, value string) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?)
+		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+		key, value, time.Now().UTC().UnixNano(),
+	)
+	if err != nil {
+		return fmt.Errorf("set setting %q: %w", key, err)
 	}
 	return nil
 }

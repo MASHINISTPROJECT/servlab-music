@@ -1,9 +1,6 @@
 bin/
 data/
-music/
-uploads/
 config.yaml
 *.db
 *.db-shm
 *.db-wal
-*.exe

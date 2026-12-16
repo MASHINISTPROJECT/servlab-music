@@ -117,6 +117,75 @@ func TestFilenameAndURLValidation(t *testing.T) {
 	}
 }
 
+func TestPlaylistsAndAdmin(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer secret" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/api/playlists":
+			_ = json.NewEncoder(w).Encode(PlaylistList{Playlists: []Playlist{{ID: 1, Name: "Favorites", TrackCount: 1}}})
+		case "/api/playlists/1":
+			_ = json.NewEncoder(w).Encode(PlaylistDetail{Playlist: Playlist{ID: 1, Name: "Favorites", TrackCount: 1}, Tracks: []Track{{ID: 2, Title: "Playlist Song", Format: "mp3"}}})
+		case "/api/admin/settings":
+			if r.Method == http.MethodPut {
+				var settings AdminSettings
+				if err := json.NewDecoder(r.Body).Decode(&settings); err != nil {
+					t.Error(err)
+				}
+				_ = json.NewEncoder(w).Encode(settings)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(AdminSettings{ClientName: "ServLab Test"})
+		case "/api/admin/tracks/upload":
+			file, header, err := r.FormFile("file")
+			if err != nil {
+				t.Error(err)
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			defer file.Close()
+			data, err := io.ReadAll(file)
+			if err != nil || string(data) != "audio" || header.Filename != "song.mp3" {
+				t.Errorf("unexpected upload: %q %q %v", header.Filename, data, err)
+			}
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(UploadResult{Track: Track{ID: 3, Title: "Uploaded", Filename: header.Filename}, Message: "ok"})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	app := &App{ctx: context.Background(), settings: Settings{ServerURL: server.URL, Token: "secret"}, client: server.Client()}
+	playlists, err := app.GetPlaylists()
+	if err != nil || len(playlists.Playlists) != 1 {
+		t.Fatalf("unexpected playlists: %+v %v", playlists, err)
+	}
+	detail, err := app.GetPlaylist(1)
+	if err != nil || len(detail.Tracks) != 1 || detail.Tracks[0].StreamURL != "" {
+		t.Fatalf("unexpected playlist detail: %+v %v", detail, err)
+	}
+	settings, err := app.GetAdminSettings()
+	if err != nil || settings.ClientName != "ServLab Test" {
+		t.Fatalf("unexpected admin settings: %+v %v", settings, err)
+	}
+	settings, err = app.UpdateClientName("Renamed")
+	if err != nil || settings.ClientName != "Renamed" {
+		t.Fatalf("unexpected renamed settings: %+v %v", settings, err)
+	}
+	path := filepath.Join(t.TempDir(), "song.mp3")
+	if err := os.WriteFile(path, []byte("audio"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	uploaded, err := app.uploadTrack(path)
+	if err != nil || uploaded.Track.ID != 3 {
+		t.Fatalf("unexpected upload result: %+v %v", uploaded, err)
+	}
+}
+
 func assertRangeResponse(t *testing.T, endpoint, expected string) {
 	t.Helper()
 	request, err := http.NewRequest(http.MethodGet, endpoint, nil)

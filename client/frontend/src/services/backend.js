@@ -1,10 +1,15 @@
 import {
   CheckConnection,
   DownloadTrack,
+  GetAdminSettings,
   GetDownloadDirectory,
+  GetPlaylist,
+  GetPlaylists,
   GetSettings,
   GetTracks,
   SaveSettings,
+  UpdateClientName,
+  UploadTrack,
 } from '../../wailsjs/go/main/App'
 
 const demoTracks = [
@@ -15,6 +20,11 @@ const demoTracks = [
 ]
 
 const demoSettings = { server_url: 'http://localhost:8080', token: 'demo-token' }
+const demoPlaylists = [
+  { id: 1, name: 'Избранное', track_count: 2, track_ids: [1, 3] },
+  { id: 2, name: 'Ночной вайб', track_count: 2, track_ids: [1, 2] },
+]
+let demoClientName = 'ServLab Music'
 const hasWails = () => typeof window !== 'undefined' && Boolean(window.go?.main?.App)
 
 export function getSettings() {
@@ -50,6 +60,37 @@ export function downloadTrack(trackID) {
 
 export function getDownloadDirectory() {
   return hasWails() ? GetDownloadDirectory() : Promise.resolve('C:\\Users\\you\\Music\\ServLab')
+}
+
+export function getPlaylists() {
+  if (hasWails()) return GetPlaylists()
+  return Promise.resolve({ playlists: demoPlaylists.map(({ track_ids, ...playlist }) => ({ ...playlist })) })
+}
+
+export function getPlaylist(playlistID) {
+  if (hasWails()) return GetPlaylist(playlistID)
+  const playlist = demoPlaylists.find((item) => item.id === playlistID)
+  if (!playlist) return Promise.reject(new Error('Плейлист не найден'))
+  const { track_ids, ...metadata } = playlist
+  return Promise.resolve({
+    playlist: { ...metadata },
+    tracks: demoTracks.filter((track) => track_ids.includes(track.id)),
+  })
+}
+
+export function getAdminSettings() {
+  return hasWails() ? GetAdminSettings() : Promise.resolve({ client_name: demoClientName })
+}
+
+export function updateClientName(name) {
+  if (hasWails()) return UpdateClientName(name)
+  demoClientName = name.trim() || 'ServLab Music'
+  return Promise.resolve({ client_name: demoClientName })
+}
+
+export function uploadTrack() {
+  if (hasWails()) return UploadTrack()
+  return Promise.reject(new Error('Загрузка файлов доступна в desktop-клиенте'))
 }
 
 export const isDesktop = hasWails

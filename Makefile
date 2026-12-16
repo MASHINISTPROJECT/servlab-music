@@ -10,11 +10,11 @@ FRONTEND_DIR := $(CLIENT_DIR)/frontend
 CLIENT_PLATFORM ?= windows/amd64
 SERVER_OUT := bin/servlab-music-server
 
-.PHONY: all build frontend backend wails server dev dev-frontend test vet help
+.PHONY: all build frontend backend wails server dev dev-frontend test vet clean help
 
-all: build server
+all: build
 
-build: backend
+build: backend server
 
 frontend:
 	$(NPM) --prefix $(FRONTEND_DIR) ci
@@ -57,15 +57,20 @@ vet:
 	$(GO) vet ./...
 	cd $(CLIENT_DIR) && $(GO) vet ./...
 
+clean:
+	$(RM) -r $(FRONTEND_DIR)/dist $(CLIENT_DIR)/build/bin
+	$(RM) $(SERVER_OUT) $(CLIENT_DIR)/servlab-music-client
+
 help:
 	@printf '%s\n' \
-	  'make build         Build Vue frontend and Windows x64 client' \
+	  'make build         Build Windows x64 client and music server' \
 	  'make frontend      Install npm dependencies and build Vue' \
 	  'make backend       Build Windows x64 client (frontend is built first)' \
 	  'make wails         Install or upgrade Wails CLI' \
 	  'make server        Build ServLab Music Server' \
-	  'make all           Build client and server' \
+	  'make all           Build everything (alias for build)' \
 	  'make dev           Run Wails development mode' \
 	  'make dev-frontend  Run Vite development server' \
 	  'make test          Run server and client Go tests' \
-	  'make vet           Run Go vet for both modules'
+	  'make vet           Run Go vet for both modules' \
+	  'make clean         Remove generated binaries and frontend build'

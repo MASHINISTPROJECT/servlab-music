@@ -1,8 +1,11 @@
 package api
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -69,5 +72,62 @@ func TestHealthAuthAndRangeStream(t *testing.T) {
 	}
 	if got := response.Header().Get("Content-Range"); got != "bytes 2-5/10" {
 		t.Fatalf("content range: %q", got)
+	}
+}
+
+func TestAdminUploadAndClientName(t *testing.T) {
+	root := t.TempDir()
+	musicStore, err := store.Open(filepath.Join(root, "music.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer musicStore.Close()
+	cfg := config.Default()
+	cfg.MusicPath = root
+	cfg.Token = "test-token"
+	handler := NewHandler(musicStore, scanner.New(musicStore, root), cfg)
+
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	part, err := writer.CreateFormFile("file", "../song.mp3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := part.Write([]byte("fake mp3")); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	request := httptest.NewRequest(http.MethodPost, "/api/admin/tracks/upload", &body)
+	request.Header.Set("Authorization", "Bearer test-token")
+	request.Header.Set("Content-Type", writer.FormDataContentType())
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("upload status: %d body=%s", response.Code, response.Body.String())
+	}
+	var uploaded uploadTrackResponse
+	if err := json.Unmarshal(response.Body.Bytes(), &uploaded); err != nil {
+		t.Fatal(err)
+	}
+	if uploaded.Track.ID < 1 || uploaded.Track.Filename != "song.mp3" {
+		t.Fatalf("unexpected upload: %+v", uploaded)
+	}
+	if _, err := os.Stat(filepath.Join(root, "song.mp3")); err != nil {
+		t.Fatal(err)
+	}
+
+	request = httptest.NewRequest(http.MethodPut, "/api/admin/settings", bytes.NewBufferString(`{"client_name":"My ServLab"}`))
+	request.Header.Set("Authorization", "Bearer test-token")
+	request.Header.Set("Content-Type", "application/json")
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("update settings status: %d body=%s", response.Code, response.Body.String())
+	}
+	name, err := musicStore.GetSetting(context.Background(), "client_name")
+	if err != nil || name != "My ServLab" {
+		t.Fatalf("unexpected client name: %q %v", name, err)
 	}
 }

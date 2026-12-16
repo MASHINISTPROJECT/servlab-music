@@ -7,6 +7,7 @@
 - Сканирование при запуске и через `POST /api/scan`; поддерживаются вложенные каталоги и расширения `.mp3`/`.flac` в любом регистре.
 - Название, исполнитель, альбом и обложка читаются из ID3/FLAC-тегов. Если тегов нет, название берётся из имени файла.
 - SQLite-хранилище треков, обложек, плейлистов и порядка треков в плейлистах. Драйвер `modernc.org/sqlite` написан на Go, поэтому CGO и установленный SQLite не нужны.
+- Загрузка MP3/FLAC через admin API сразу сохраняет файл в музыкальном каталоге и индексирует его. Название desktop-клиента хранится в SQLite.
 - Потоковая отдача через `http.ServeContent`: поддерживаются `Range`, `HEAD`, перемотка и корректные ответы `206 Partial Content`.
 - Bearer-аутентификация для всех рабочих API. `GET /api/health` доступен без токена для health-check.
 - Один бинарник без внешних runtime-зависимостей.
@@ -67,6 +68,9 @@ scan_on_startup: true
 | `DELETE` | `/api/playlists/{id}` | Удалить плейлист |
 | `POST` | `/api/playlists/{id}/tracks` | Добавить трек: `{"track_id":1}` |
 | `DELETE` | `/api/playlists/{id}/tracks/{track_id}` | Убрать трек из плейлиста |
+| `POST` | `/api/admin/tracks/upload` | Загрузить MP3/FLAC как multipart-поле `file`, до 512 МиБ |
+| `GET` | `/api/admin/settings` | Получить название клиента |
+| `PUT` | `/api/admin/settings` | Изменить название: `{"client_name":"My Music"}` |
 
 ### Примеры
 
@@ -85,6 +89,10 @@ curl -H "Authorization: Bearer TOKEN" \
 
 curl -H "Authorization: Bearer TOKEN" \
   http://localhost:8080/api/tracks/1/cover --output cover.jpg
+
+curl -H "Authorization: Bearer TOKEN" \
+  -F 'file=@./song.mp3' \
+  http://localhost:8080/api/admin/tracks/upload
 ```
 
 Ответ списка треков имеет вид:
@@ -131,12 +139,13 @@ Wails v2 + Vue-клиент находится в каталоге `client/`. И
 
 ```bash
 make frontend  # Vue frontend клиента
-make backend   # Windows x64 client (frontend собирается автоматически)
+make backend   # только Windows x64 client
 make wails     # установить Wails CLI, если он отсутствует
-make build     # клиент целиком
+make build     # Windows x64 client и сервер
 make server    # ServLab Music Server в bin/
-make all       # клиент и сервер
+make all       # то же, что make build
 make test      # тесты обоих Go-модулей
+make clean     # удалить бинарники и frontend/dist
 ```
 
-По умолчанию клиент собирается для Windows x64 в `client/build/bin/servlab-music-client.exe`. Для другой платформы используйте, например, `make build CLIENT_PLATFORM=linux/amd64`. Сборка клиента и `make dev` автоматически устанавливают Wails CLI v2.12.0 или обновляют старую версию. Системные зависимости для Linux-сборки (GTK3 и WebKitGTK) устанавливаются отдельно; команда приведена в `client/README.md`.
+По умолчанию клиент собирается для Windows x64 в `client/build/bin/servlab-music-client.exe`. Для другой платформы используйте, например, `make build CLIENT_PLATFORM=linux/amd64`. Сборка клиента и `make dev` автоматически устанавливают Wails CLI v2.12.0 или обновляют старую версию. `make clean` не удаляет `node_modules` и ZIP-архивы. Системные зависимости для Linux-сборки (GTK3 и WebKitGTK) устанавливаются отдельно; команда приведена в `client/README.md`.

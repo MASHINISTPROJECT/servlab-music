@@ -6,10 +6,20 @@ export function CheckConnection(arg1:string,arg2:string):Promise<main.Connection
 
 export function DownloadTrack(arg1:number):Promise<main.DownloadResult>;
 
+export function GetAdminSettings():Promise<main.AdminSettings>;
+
 export function GetDownloadDirectory():Promise<string>;
+
+export function GetPlaylist(arg1:number):Promise<main.PlaylistDetail>;
+
+export function GetPlaylists():Promise<main.PlaylistList>;
 
 export function GetSettings():Promise<main.Settings>;
 
 export function GetTracks(arg1:number,arg2:number,arg3:string):Promise<main.TrackList>;
 
 export function SaveSettings(arg1:string,arg2:string):Promise<void>;
+
+export function UpdateClientName(arg1:string):Promise<main.AdminSettings>;
+
+export function UploadTrack():Promise<main.UploadResult>;
