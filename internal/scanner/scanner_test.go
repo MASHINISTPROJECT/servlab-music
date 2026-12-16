@@ -55,3 +55,24 @@ func TestScanFallbackAndRemoveStale(t *testing.T) {
 		t.Fatalf("expected empty catalog, got %d", total)
 	}
 }
+
+func TestScanFile(t *testing.T) {
+	root := t.TempDir()
+	musicPath := filepath.Join(root, "single.mp3")
+	if err := os.WriteFile(musicPath, []byte("not a real mp3"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	musicStore, err := store.Open(filepath.Join(root, "music.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer musicStore.Close()
+
+	track, warning, err := New(musicStore, root).ScanFile(context.Background(), musicPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if track.ID < 1 || track.Title != "single" || warning == "" {
+		t.Fatalf("unexpected single-file scan: track=%+v warning=%q", track, warning)
+	}
+}

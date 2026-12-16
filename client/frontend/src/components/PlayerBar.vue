@@ -9,9 +9,11 @@ const props = defineProps({
   currentTime: { type: Number, default: 0 },
   duration: { type: Number, default: 0 },
   volume: { type: Number, default: 0.8 },
+  repeat: { type: Boolean, default: false },
+  shuffle: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['toggle', 'next', 'prev', 'seek', 'volume', 'toggle-mute'])
+const emit = defineEmits(['toggle', 'next', 'prev', 'seek', 'volume', 'toggle-mute', 'toggle-repeat', 'toggle-shuffle'])
 const progress = computed(() => props.duration > 0 ? Math.min(100, (props.currentTime / props.duration) * 100) : 0)
 
 function formatTime(seconds) {
@@ -38,9 +40,11 @@ function formatTime(seconds) {
 
     <div class="player-center">
       <div class="player-controls">
+        <button class="player-control secondary mode-control" :class="{ active: props.shuffle }" type="button" title="Случайный порядок" :aria-pressed="props.shuffle" @click="emit('toggle-shuffle')"><Icon name="shuffle" :size="16" /></button>
         <button class="player-control secondary" type="button" title="Предыдущий трек" :disabled="!props.track" @click="emit('prev')"><Icon name="prev" :size="17" /></button>
         <button class="player-control play-control" type="button" :title="props.isPlaying ? 'Пауза' : 'Play'" @click="emit('toggle')"><Icon :name="props.isPlaying ? 'pause' : 'play'" :size="19" /></button>
         <button class="player-control secondary" type="button" title="Следующий трек" :disabled="!props.track" @click="emit('next')"><Icon name="next" :size="17" /></button>
+        <button class="player-control secondary mode-control" :class="{ active: props.repeat }" type="button" title="Повторять трек" :aria-pressed="props.repeat" @click="emit('toggle-repeat')"><Icon name="repeat" :size="16" /></button>
       </div>
       <div class="progress-line">
         <span class="time-label">{{ formatTime(props.currentTime) }}</span>

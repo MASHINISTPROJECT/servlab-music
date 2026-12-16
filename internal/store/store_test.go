@@ -44,6 +44,10 @@ func TestTracksAndPlaylists(t *testing.T) {
 	if total != 1 || len(tracks) != 1 || !tracks[0].HasCover {
 		t.Fatalf("unexpected tracks: total=%d tracks=%+v", total, tracks)
 	}
+	byPath, err := musicStore.GetTrackByPath(ctx, track.Path)
+	if err != nil || byPath.ID != tracks[0].ID {
+		t.Fatalf("unexpected track by path: %+v %v", byPath, err)
+	}
 	mimeType, cover, err := musicStore.GetCover(ctx, tracks[0].ID)
 	if err != nil {
 		t.Fatal(err)
@@ -74,5 +78,17 @@ func TestTracksAndPlaylists(t *testing.T) {
 	}
 	if err := musicStore.DeletePlaylist(ctx, playlist.ID); err != nil {
 		t.Fatal(err)
+	}
+
+	name, err := musicStore.GetSetting(ctx, "client_name")
+	if err != nil || name != "" {
+		t.Fatalf("unexpected initial client name: %q %v", name, err)
+	}
+	if err := musicStore.SetSetting(ctx, "client_name", "My Music"); err != nil {
+		t.Fatal(err)
+	}
+	name, err = musicStore.GetSetting(ctx, "client_name")
+	if err != nil || name != "My Music" {
+		t.Fatalf("unexpected saved client name: %q %v", name, err)
 	}
 }

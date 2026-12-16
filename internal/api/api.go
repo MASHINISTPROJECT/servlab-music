@@ -61,6 +61,9 @@ func NewHandler(musicStore *store.Store, musicScanner *scanner.Scanner, cfg conf
 			router.Delete("/playlists/{id}", server.deletePlaylist)
 			router.Post("/playlists/{id}/tracks", server.addPlaylistTrack)
 			router.Delete("/playlists/{id}/tracks/{trackID}", server.removePlaylistTrack)
+			router.Get("/admin/settings", server.getAdminSettings)
+			router.Put("/admin/settings", server.updateAdminSettings)
+			router.Post("/admin/tracks/upload", server.uploadTrack)
 		})
 	})
 	return router

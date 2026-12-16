@@ -69,6 +69,7 @@ type App struct {
 	proxyMu     sync.RWMutex
 	proxyServer *http.Server
 	proxyBase   string
+	desktop     bool
 }
 
 func NewApp() *App {
@@ -88,6 +89,7 @@ func NewApp() *App {
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	a.desktop = true
 	if err := a.startMediaProxy(); err != nil {
 		fmt.Printf("media proxy: %v\n", err)
 	}
@@ -213,8 +215,13 @@ func (a *App) GetTracks(page, limit int, search string) (TrackList, error) {
 	if list.Tracks == nil {
 		list.Tracks = make([]Track, 0)
 	}
-	for index := range list.Tracks {
-		track := &list.Tracks[index]
+	a.decorateTracks(list.Tracks)
+	return list, nil
+}
+
+func (a *App) decorateTracks(tracks []Track) {
+	for index := range tracks {
+		track := &tracks[index]
 		track.StreamURL = a.mediaURL("stream", track.ID)
 		if track.HasCover {
 			track.CoverURL = a.mediaURL("cover", track.ID)
@@ -225,7 +232,6 @@ func (a *App) GetTracks(page, limit int, search string) (TrackList, error) {
 			track.StreamURL = a.mediaURL("cache", track.ID)
 		}
 	}
-	return list, nil
 }
 
 func (a *App) GetDownloadDirectory() string {
